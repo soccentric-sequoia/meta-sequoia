@@ -305,3 +305,5 @@ help:
 	@printf "\nBoards:\n"
 	@printf "  sequoia (genericx86-64 / LattePanda)\n"
 	@printf "\n"
+
+.DEFAULT_GOAL := all
