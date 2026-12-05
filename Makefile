@@ -108,7 +108,6 @@ ensure-image:
 	    || { echo "KAS image $(KAS_IMAGE) not found — building ..."; \
 	         $(MAKE) kas-image; }
 
-image: build
 
 sdk-image: ensure-image kas-container-script
 	@echo "Building Yocto SDK + Docker image for $(SDK_IMAGE)"
@@ -148,10 +147,16 @@ ensure-esdk-image:
 	    || { echo "eSDK image $(ESDK_IMAGE) not found — running full esdk-image chain ..."; \
 	         $(MAKE) esdk-image; }
 
-build: ensure-image kas-container-script
+## Build the Yocto SD card image for BOARD (full kas/bitbake build)
+image: ensure-image kas-container-script
 	@mkdir -p $(BUILD_DIR) $(DL_DIR) $(SSTATE_DIR)
 	$(KAS_RUN) build $(KAS_CONFIG)
 	@$(MAKE) --no-print-directory deploy-images DEPLOY_TS=$(DEPLOY_TS)
+
+## No-op: this layer is built by its OS repository; use `make image`
+## for a local full Yocto build of this layer.
+build:
+	@echo "meta-sequoia: nothing to build (Yocto layer, built by the OS repository; 'make image' runs a full build)."
 
 rebuild-image: ensure-image kas-container-script
 	$(KAS_RUN) shell $(KAS_CONFIG) -c "bitbake -c cleansstate $(IMAGE_TARGET)"
@@ -172,7 +177,7 @@ esdk: ensure-image kas-container-script
 	@$(MAKE) --no-print-directory deploy-esdk DEPLOY_TS=$(DEPLOY_TS)
 
 ## Build a .swu OTA update package from the latest rootfs.ext4 image
-swu: build
+swu: image
 	$(eval ROOTFS := $(shell find $(BUILD_DIR)/tmp/deploy/images/$(MACHINE) \
 	    -name "core-image-full-cmdline-$(MACHINE)*.rootfs.ext4" 2>/dev/null \
 	    | sort -V | tail -1))
@@ -284,7 +289,7 @@ help:
 	@printf "    make flash  sequoia DEVICE=/dev/sdb\n"
 	@printf "\nYocto build:\n"
 	@printf "  %-24s %s\n" "image"              "Build Yocto SD card image for BOARD"
-	@printf "  %-24s %s\n" "build"              "Build Yocto SD card image for BOARD"
+	@printf "  %-24s %s\n" "build"              "No-op (layer is built by the OS repo)"
 	@printf "  %-24s %s\n" "rebuild-image"      "cleansstate image recipe, then rebuild"
 	@printf "  %-24s %s\n" "sdk"                "Build cross-toolchain SDK → deploy/sdk/"
 	@printf "  %-24s %s\n" "esdk"               "Build extensible SDK     → deploy/esdk/"
