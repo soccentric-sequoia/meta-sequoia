@@ -110,6 +110,10 @@ IMAGE_INSTALL:append = " \
 "
 
 # Intel x86 machine defaults use an EFI-based A/B WIC layout.
+# Validation-only software; sequoia-image-production sets this empty.
+SEQUOIA_VALIDATION_PACKAGES ?= "sequoia-client"
+IMAGE_INSTALL:append = " sequoia-hal ${SEQUOIA_VALIDATION_PACKAGES}"
+
 WKS_FILE:genericx86-64 = "sequoia-intel.wks"
 WKS_FILE:genericx86 = "sequoia-intel.wks"
 WKS_FILE:intel-corei7-64 = "sequoia-intel.wks"
