@@ -2,7 +2,7 @@ SUMMARY = "Sequoia OS — production image for Intel x86 (LattePanda)"
 DESCRIPTION = "Full image with A/B OTA (SWUpdate), gRPC/Protobuf middleware, \
 hardware interface tooling, and connectivity."
 HOMEPAGE = "https://github.com/soccentric-sequoia/Sequoia-OS"
-LICENSE = "MIT"
+LICENSE = "AGPL-3.0-only"
 
 # Base on core-image-full-cmdline (provides bash, sshd-openssh, package
 # management and the base IMAGE_INSTALL framework).  core-image-full-cmdline

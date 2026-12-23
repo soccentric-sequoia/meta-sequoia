@@ -34,3 +34,12 @@ SWUpdate scripts switch slots using filesystem labels (`rootfs-a`/`rootfs-b`) in
 ## Notes
 
 Legacy Raspberry Pi 5 recipes are still present in this repository for reference, but the active image path now uses Sequoia Intel recipes.
+
+## License
+
+Dual licensed.
+
+- **AGPL-3.0-only:** free for personal use, education, research and prototyping. You can also ship it if you publish your source as the [AGPL](LICENSE) requires.
+- **Production license:** for products that keep their source closed, contact info@soccentric.com.
+
+Third-party code in this repository keeps its own license.

@@ -1,6 +1,6 @@
 SUMMARY = "Sequoia OS production image"
 DESCRIPTION = "Sequoia platform base with HAL, WebConfig and Instrumentation (where the board supports it). No validation client."
-LICENSE = "MIT"
+LICENSE = "AGPL-3.0-only"
 
 SEQUOIA_VALIDATION_PACKAGES = ""
 
