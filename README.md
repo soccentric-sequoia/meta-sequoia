@@ -1,45 +1,17 @@
-# Sequoia-OS Yocto Layer
+# meta-sequoia
 
-This layer provides Sequoia-specific image customizations, OTA integration, connectivity defaults, and first-boot initialization for Intel x86 targets.
+## Overview
+meta-sequoia is the Yocto layer for Sequoia on Intel x86 (reference board LattePanda, series scarthgap). It provides the image recipes, A/B OTA with SWUpdate, first-boot setup and connectivity defaults, plus recipes for the Sequoia applications.
 
-## Primary Target
+## How it fits
+![How meta-sequoia fits in](docs/diagrams/system.drawio.svg)
 
-- Platform: Sequoia Intel x86
-- Reference board: LattePanda
-- Yocto series: scarthgap
+Sequoia-OS includes this layer through kas. Its recipes build Sequoia-HAL, Sequoia-Client, Sequoia-Configuration and Sequoia-Instrumentation.
 
-## Key Components
-
-- `recipes-core/images/core-image-full-cmdline.bbappend`
-  - Adds Sequoia packages and hardware tooling.
-  - Sets Intel x86 WIC file overrides to `sequoia-intel.wks`.
-- `recipes-swupdate/sequoia-swupdate-config/`
-  - SWUpdate runtime configuration and A/B helper scripts.
-- `recipes-core/sequoia-home-init/`
-  - First-boot `/home` expansion and user-home initialization.
-- `recipes-connectivity/sequoia-connectivity/`
-  - systemd-networkd defaults for Ethernet/WiFi VLAN and resolver preset.
-- `wic/sequoia-intel.wks`
-  - EFI GPT image layout with A/B rootfs and persistent `/home`.
-
-## A/B Layout (Sequoia Intel)
-
-- `p1` `/boot` (EFI FAT32)
-- `p2` `/` (`rootfs-a`, active initially)
-- `p3` standby (`rootfs-b`, OTA target)
-- `p4` `/home` (persistent, grown on first boot)
-
-SWUpdate scripts switch slots using filesystem labels (`rootfs-a`/`rootfs-b`) instead of hardcoded block device names.
-
-## Notes
-
-Legacy Raspberry Pi 5 recipes are still present in this repository for reference, but the active image path now uses Sequoia Intel recipes.
+## Getting started
+See [Getting started](docs/getting-started.md).
+Background and earlier notes: [overview](docs/overview.md).
 
 ## License
 
-Dual licensed.
-
-- **AGPL-3.0-only:** free for personal use, education, research and prototyping. You can also ship it if you publish your source as the [AGPL](LICENSE) requires.
-- **Production license:** for products that keep their source closed, contact info@soccentric.com.
-
-Third-party code in this repository keeps its own license.
+Dual licensed: AGPL-3.0-only (see [LICENSE](LICENSE)), or a production license for closed-source products (contact info@soccentric.com). Third-party code keeps its own license.
