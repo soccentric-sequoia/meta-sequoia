@@ -16,7 +16,6 @@ Sequoia-OS adds this layer to its build to create flashable Linux images and upd
 
 Known gaps:
 
-- **Set your own credentials.** Change the login settings in `recipes-core/images/sequoia-image.bb` before you connect a device to a network.
 - **`make swu` does not work.** It looks for a `core-image-full-cmdline` root filesystem, which the Sequoia images do not produce.
 - **Update signing is not set up.** Set up SWUpdate signing before you use updates in a product.
 - **No automatic rollback.** The boot check only records which slot started.
@@ -72,7 +71,15 @@ Sequoia-OS builds the production and validation images by default.
 
 ### Logging in
 
-Set your own credentials before you connect a device to a network. See Status.
+The image has one login account, `rpi`. It has no password, so nobody can log in until you add an SSH key or a password. Do this before you build, in `kas/boards/sequoia.yaml` of Sequoia-OS, by adding to its `local_conf_header`:
+
+```yaml
+local_conf_header:
+  login: |
+    SEQUOIA_SSH_AUTHORIZED_KEYS = "ssh-ed25519 AAAA... you@example.com"
+```
+
+To set a password instead, set `SEQUOIA_USER_PASSWORD_HASH` to the output of `openssl passwd -6`. Do not commit the hash. Updates replace these settings, so build every update with them too, or you lose access. Keys in `/home/rpi/.ssh/authorized_keys` are kept.
 
 ### Disk layout
 
@@ -100,6 +107,8 @@ Set these in the kas configuration or `local.conf`:
 
 | Variable | Default | Purpose |
 |---|---|---|
+| `SEQUOIA_SSH_AUTHORIZED_KEYS` | empty | SSH public keys for the `rpi` account; separate several with `\n` |
+| `SEQUOIA_USER_PASSWORD_HASH` | `*` (no password) | Password hash for the `rpi` account |
 | `SEQUOIA_DEV_BUILD` | off | `1` takes the latest Instrumentation commit |
 
 WebConfig listens on port 8443 and, without encryption, on port 80. Change this in `recipes-apps/webconfig/files/webconfigd.env`.

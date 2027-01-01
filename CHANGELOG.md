@@ -4,6 +4,7 @@ Notable changes to this repository, newest first.
 
 ## Unreleased
 
+- **Security:** remove the default password of the `rpi` account. Set `SEQUOIA_SSH_AUTHORIZED_KEYS` or `SEQUOIA_USER_PASSWORD_HASH` before you build
 - Add the proprietary license notice, contributing guide, security policy and this changelog.
 
 ## 2026-12-27

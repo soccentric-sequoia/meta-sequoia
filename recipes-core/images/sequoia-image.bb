@@ -120,9 +120,35 @@ WKS_FILE:intel-corei7-64 = "sequoia-intel.wks"
 WKS_FILE:lattepanda = "sequoia-intel.wks"
 WKS_FILE:lattepanda-64 = "sequoia-intel.wks"
 
-# Operator account 'rpi' with password 'rpi' and sudo access
+# Operator account 'rpi', member of the sudo group. No password is shipped:
+# the default "*" matches no password, so nobody can log in until the build
+# supplies an SSH key or a password hash, for example in the kas configuration.
+# Use "*" and not `usermod -L`: without PAM, OpenSSH also refuses SSH keys for
+# an account locked with "!".
 inherit extrausers
+
+# Password hash, for example from `openssl passwd -6`. Write it as printed.
+SEQUOIA_USER_PASSWORD_HASH ?= "*"
+# SSH public keys; separate several keys with \n.
+SEQUOIA_SSH_AUTHORIZED_KEYS ?= ""
+
+# extrausers expands the parameters once in a shell, so escape "$" in the hash.
 EXTRA_USERS_PARAMS = "\
     useradd -m -s /bin/bash -G sudo rpi; \
-    usermod -p '\$6\$8.kfghMSYkTHsFqs\$fKQIEp.xMjitUYt9yXjEZBUvKqUOQvxekn5.9hWP9ewiLFSI0LQi5OpaDNfSqh4OU.tzN7co7olMAYg53/kCP0' rpi; \
+    usermod -p '${@d.getVar('SEQUOIA_USER_PASSWORD_HASH').replace('$', '\\$')}' rpi; \
 "
+
+# Keep the keys in /etc/ssh: the persistent /home partition hides /home/rpi
+# from the root filesystem, and /etc is replaced by each update.
+sequoia_install_authorized_keys() {
+    if [ -n "${SEQUOIA_SSH_AUTHORIZED_KEYS}" ]; then
+        install -d -m 0755 ${IMAGE_ROOTFS}${sysconfdir}/ssh/authorized_keys.d
+        printf '%b\n' "${SEQUOIA_SSH_AUTHORIZED_KEYS}" > ${IMAGE_ROOTFS}${sysconfdir}/ssh/authorized_keys.d/rpi
+        chmod 0644 ${IMAGE_ROOTFS}${sysconfdir}/ssh/authorized_keys.d/rpi
+        install -d -m 0755 ${IMAGE_ROOTFS}${sysconfdir}/ssh/sshd_config.d
+        echo "AuthorizedKeysFile .ssh/authorized_keys ${sysconfdir}/ssh/authorized_keys.d/%u" \
+            > ${IMAGE_ROOTFS}${sysconfdir}/ssh/sshd_config.d/10-sequoia-keys.conf
+        chmod 0644 ${IMAGE_ROOTFS}${sysconfdir}/ssh/sshd_config.d/10-sequoia-keys.conf
+    fi
+}
+ROOTFS_POSTPROCESS_COMMAND += "sequoia_install_authorized_keys;"
